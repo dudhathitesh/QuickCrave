@@ -1,0 +1,8 @@
+<app-header *ngIf="!hideHeader"></app-header>
+
+<main>
+  <router-outlet></router-outlet>
+</main>
+
+<app-footer *ngIf="!hideFooter"></app-footer>
+<app-notification></app-notification>

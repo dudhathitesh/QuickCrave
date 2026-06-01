@@ -1,0 +1,82 @@
+<div class="orders-container">
+  <div class="orders-header">
+    <h2>Order Management</h2>
+    <p>View and manage all customer orders</p>
+  </div>
+
+  <div class="orders-content">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-state">
+      <div class="loading-spinner"></div>
+      <p>Loading orders...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error" class="error-state">
+      <div class="error-icon">⚠️</div>
+      <p>{{ error }}</p>
+      <button class="retry-btn" (click)="loadOrders()">Retry</button>
+    </div>
+
+    <!-- Orders Table -->
+    <div *ngIf="!loading && !error" class="orders-table-container">
+      <div class="table-responsive">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Date</th>
+              <th>Items</th>
+              <th>Total Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let order of orders; trackBy: trackByOrderId">
+              <td>
+                <span class="order-id">{{ (order._id || '').substring(0, 8) || 'N/A' }}</span>
+              </td>
+              <td>
+                <div class="customer-info">
+                  <div class="customer-name">{{ order.user?.name || 'Unknown' }}</div>
+                  <div class="customer-email">{{ order.user?.email || 'N/A' }}</div>
+                </div>
+              </td>
+              <td>
+                <span class="order-date">{{ formatDate(order.createdAt || '') }}</span>
+              </td>
+              <td>
+                <div class="order-items">
+                  <span class="items-count">{{ order.orderItems?.length || 0 }} items</span>
+                  <div class="items-preview">
+                    <span *ngFor="let item of (order.orderItems || []).slice(0, 2); trackBy: trackByProductId" 
+                          class="item-name">{{ item.product?.name || 'Unknown Product' }}</span>
+                    <span *ngIf="order.orderItems && order.orderItems.length > 2" class="more-items">
+                      +{{ order.orderItems.length - 2 }} more
+                    </span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="amount">₹{{ (order.totalAmount || 0).toFixed(2) }}</span>
+              </td>
+              <td>
+                <span class="status-badge" [style.background-color]="getStatusColor(order.status || '')">
+                  {{ order.status || 'unknown' }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="orders.length === 0" class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h3>No orders found</h3>
+        <p>There are no orders in the system yet.</p>
+      </div>
+    </div>
+  </div>
+</div>

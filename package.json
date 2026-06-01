@@ -1,0 +1,17 @@
+{
+  "name": "QuickCrave",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "admin",
+    "backend",
+    "delivery-boy",
+    "frontend"
+  ],
+  "scripts": {
+    "admin:start": "npm start --workspace=admin",
+    "backend:start": "npm start --workspace=backend",
+    "delivery-boy:start": "npm start --workspace=delivery-boy",
+    "frontend:start": "npm start --workspace=frontend"
+  }
+}

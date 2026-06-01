@@ -1,0 +1,127 @@
+<div class="manage-products">
+  <div class="page-header">
+    <h2>Manage Products</h2>
+    <p>View, edit, and manage your bakery products</p>
+  </div>
+
+  <div class="actions-bar">
+    <div class="search-box">
+      <input type="text" placeholder="Search products..." [(ngModel)]="searchQuery" (keyup.enter)="onSearch()">
+      <button class="search-btn" (click)="onSearch()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.35-4.35" />
+        </svg>
+      </button>
+    </div>
+
+    <a routerLink="/admin/products/add" class="add-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="16" />
+        <line x1="8" y1="12" x2="16" y2="12" />
+      </svg>
+      Add Product
+    </a>
+  </div>
+
+  <div class="products-table-container">
+    <div class="loading-state" *ngIf="loading">
+      <div class="spinner"></div>
+      <p>Loading products...</p>
+    </div>
+
+    <div class="error-state" *ngIf="error && !loading">
+      <p>{{ error }}</p>
+      <button class="retry-btn" (click)="loadProducts()">Retry</button>
+    </div>
+
+    <div class="no-data" *ngIf="!loading && !error && products.length === 0">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+        <line x1="7" y1="7" x2="7.01" y2="7" />
+      </svg>
+      <h3>No products found</h3>
+      <p>Start by adding your first product</p>
+      <a routerLink="/admin/products/add" class="add-btn">Add Product</a>
+    </div>
+
+    <table class="products-table" *ngIf="!loading && !error && products.length > 0">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Category</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Created</th>
+          <th>Featured</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let product of products">
+          <td>
+            <div class="product-info">
+              <img [src]="product.imageUrl" [alt]="product.name" class="product-image">
+              <div class="product-details">
+                <h4>{{ product.name }}</h4>
+                <p>{{ product.description | slice:0:50 }}{{ product.description.length > 50 ? '...' : '' }}</p>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="category-badge">{{ product.category }}</span>
+          </td>
+          <td class="price-cell">{{ formatPrice(product.price) }}</td>
+          <td>
+            <span class="stock-badge" [class.low-stock]="product.stock < 10">
+              {{ product.stock }} units
+            </span>
+          </td>
+          <td>{{ formatDate(product.createdAt) }}</td>
+          <td>
+            <button class="featured-toggle" [class.is-featured]="product.isFeatured" (click)="toggleFeatured(product)"
+              [title]="product.isFeatured ? 'Remove from Home' : 'Show on Home'">
+              <svg width="20" height="20" viewBox="0 0 24 24" [attr.fill]="product.isFeatured ? 'currentColor' : 'none'"
+                stroke="currentColor" stroke-width="2">
+                <polygon
+                  points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+              <span>{{ product.isFeatured ? 'Home' : 'Menu' }}</span>
+            </button>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="edit-btn" title="Edit Product">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                </svg>
+              </button>
+              <button class="delete-btn" (click)="deleteProduct(product._id, product.name)" title="Delete Product">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination" *ngIf="!loading && !error && totalPages > 1">
+    <button class="pagination-btn" [disabled]="currentPage === 1" (click)="onPageChange(currentPage - 1)">
+      Previous
+    </button>
+
+    <span class="page-info">
+      Page {{ currentPage }} of {{ totalPages }}
+    </span>
+
+    <button class="pagination-btn" [disabled]="currentPage === totalPages" (click)="onPageChange(currentPage + 1)">
+      Next
+    </button>
+  </div>
+</div>

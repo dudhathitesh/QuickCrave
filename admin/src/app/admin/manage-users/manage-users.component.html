@@ -1,0 +1,96 @@
+<div class="manage-users">
+  <div class="page-header">
+    <h2>Manage Users</h2>
+    <p>View and manage user accounts</p>
+  </div>
+
+  <div class="actions-bar">
+    <div class="search-box">
+      <input type="text" placeholder="Search users by name or email..." [(ngModel)]="searchQuery"
+        (keyup.enter)="onSearch()">
+      <button class="search-btn" (click)="onSearch()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.35-4.35" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="stats-info">
+      <span class="total-users">{{ total }} Total Users</span>
+    </div>
+  </div>
+
+  <div class="users-table-container">
+    <div class="loading-state" *ngIf="loading">
+      <div class="spinner"></div>
+      <p>Loading users...</p>
+    </div>
+
+    <div class="error-state" *ngIf="error && !loading">
+      <p>{{ error }}</p>
+      <button class="retry-btn" (click)="loadUsers()">Retry</button>
+    </div>
+
+    <div class="no-data" *ngIf="!loading && !error && users.length === 0">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+      <h3>No users found</h3>
+      <p>{{ searchQuery ? 'Try adjusting your search terms' : 'No users have registered yet' }}</p>
+    </div>
+
+    <div class="users-grid" *ngIf="!loading && !error && users.length > 0">
+      <div class="user-card" *ngFor="let user of users">
+        <div class="user-avatar">
+          {{ getUserInitials(user.name) }}
+        </div>
+
+        <div class="user-info">
+          <h4>{{ user.name }}</h4>
+          <p class="user-email">{{ user.email }}</p>
+          <div class="user-meta">
+            <span class="join-date">Joined {{ formatDate(user.createdAt) }}</span>
+            <span class="user-role" [class.admin-role]="user.role === 'admin'">
+              {{ user.role }}
+            </span>
+          </div>
+        </div>
+
+        <div class="user-actions">
+          <button [class]="user.role === 'admin' ? 'role-btn demote' : 'role-btn promote'" (click)="toggleRole(user)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            {{ user.role === 'admin' ? 'Demote to User' : 'Make Admin' }}
+          </button>
+
+          <button class="delete-btn" (click)="deleteUser(user._id, user.name)" title="Delete User">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pagination" *ngIf="!loading && !error && totalPages > 1">
+    <button class="pagination-btn" [disabled]="currentPage === 1" (click)="onPageChange(currentPage - 1)">
+      Previous
+    </button>
+
+    <span class="page-info">
+      Page {{ currentPage }} of {{ totalPages }}
+    </span>
+
+    <button class="pagination-btn" [disabled]="currentPage === totalPages" (click)="onPageChange(currentPage + 1)">
+      Next
+    </button>
+  </div>
+</div>
